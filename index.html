@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Le procès de Léon Rouchy ⚖️</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Serif+Display:ital@0;1&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg: #0f0f0f;
+  --yellow: #f5c518;
+  --red: #e63946;
+  --white: #f0ede8;
+  --muted: rgba(240,237,232,0.45);
+  --card: rgba(255,255,255,0.04);
+  --rose: #e8506a;
+  --rose2: #ff8fa3;
+  --violet: #9b72cf;
+  --gold: #d4a853;
+}
+
+html, body { width:100%; min-height:100%; background:var(--bg); color:var(--white); font-family:'Jost',sans-serif; overflow-x:hidden; cursor:default; }
+
+canvas#bg { position:fixed; inset:0; z-index:0; pointer-events:none; }
+
+/* ── PAGES ── */
+.page { position:relative; z-index:10; display:none; min-height:100vh; }
+.page.active { display:block; }
+
+/* ══ PAGE 1 : INTRO TRIBUNAL ══ */
+#intro {
+  display:none; flex-direction:column; align-items:center; justify-content:center;
+  text-align:center; padding:60px 20px; min-height:100vh;
+}
+#intro.active { display:flex; }
+
+.gavel { font-size:5rem; animation:shake 2s ease-in-out infinite; display:block; margin-bottom:24px; }
+@keyframes shake { 0%,100%{transform:rotate(-5deg)} 50%{transform:rotate(5deg)} }
+
+.tribunal-label {
+  font-size:.62rem; letter-spacing:6px; text-transform:uppercase;
+  color:var(--yellow); margin-bottom:16px;
+  opacity:0; animation:fadeUp .8s .3s forwards;
+}
+.tribunal-title {
+  font-family:'Bebas Neue',sans-serif;
+  font-size:clamp(3rem,13vw,9rem);
+  line-height:.9; color:var(--white);
+  opacity:0; animation:fadeUp .8s .6s forwards;
+}
+.tribunal-title span { color:var(--yellow); }
+.tribunal-sub {
+  font-family:'DM Serif Display',serif; font-style:italic;
+  font-size:clamp(1rem,2.5vw,1.4rem); color:var(--muted);
+  margin-top:16px; max-width:500px;
+  opacity:0; animation:fadeUp .8s 1s forwards;
+}
+.intro-btn-wrap { margin-top:44px; opacity:0; animation:fadeUp .8s 1.5s forwards; }
+
+@keyframes fadeUp { from{opacity:0;transform:translateY(20px)} to{opacity:1;transform:translateY(0)} }
+
+/* ══ PAGE 2 : ROAST ══ */
+#roast { padding:40px 20px 80px; display:none; }
+#roast.active { display:block; }
+
+.roast-header {
+  text-align:center; padding:40px 20px 50px; border-bottom:1px solid rgba(245,197,24,.15);
+  margin-bottom:50px;
+}
+.roast-header h2 {
+  font-family:'Bebas Neue',sans-serif;
+  font-size:clamp(2.5rem,8vw,6rem);
+  color:var(--yellow); line-height:1;
+}
+.roast-header p { color:var(--muted); font-style:italic; margin-top:8px; font-size:.95rem; }
+
+.charges { max-width:680px; margin:0 auto; display:flex; flex-direction:column; gap:20px; }
+
+.charge {
+  background:var(--card); border:1px solid rgba(245,197,24,.12);
+  border-left:3px solid var(--yellow);
+  border-radius:6px; padding:22px 24px;
+  opacity:0; transform:translateX(-30px);
+  transition:opacity .5s, transform .5s;
+}
+.charge.visible { opacity:1; transform:translateX(0); }
+.charge-num {
+  font-size:.58rem; letter-spacing:4px; text-transform:uppercase;
+  color:var(--yellow); margin-bottom:8px;
+}
+.charge-title {
+  font-family:'DM Serif Display',serif;
+  font-size:1.25rem; margin-bottom:6px; color:var(--white);
+}
+.charge-desc { font-size:.9rem; color:var(--muted); line-height:1.7; }
+.charge-verdict {
+  display:inline-block; margin-top:12px;
+  padding:4px 14px; border-radius:100px;
+  background:rgba(230,57,70,.15); border:1px solid rgba(230,57,70,.3);
+  color:var(--red); font-size:.68rem; letter-spacing:2px; text-transform:uppercase;
+}
+
+.verdict-final {
+  max-width:680px; margin:50px auto 0;
+  background:rgba(245,197,24,.06); border:1px solid rgba(245,197,24,.2);
+  border-radius:8px; padding:32px; text-align:center;
+  opacity:0; transform:translateY(20px);
+  transition:opacity .6s, transform .6s;
+}
+.verdict-final.visible { opacity:1; transform:translateY(0); }
+.verdict-final h3 {
+  font-family:'Bebas Neue',sans-serif;
+  font-size:clamp(1.8rem,5vw,3rem); color:var(--yellow); margin-bottom:12px;
+}
+.verdict-final p { color:var(--muted); font-style:italic; line-height:1.8; margin-bottom:24px; }
+
+/* ══ PAGE 3 : SWITCH / RÉVÉLATION ══ */
+#reveal-noe {
+  display:none; flex-direction:column; align-items:center; justify-content:center;
+  text-align:center; padding:60px 20px; min-height:100vh;
+}
+#reveal-noe.active { display:flex; }
+
+.switch-tag {
+  font-size:.6rem; letter-spacing:6px; text-transform:uppercase;
+  color:var(--rose); margin-bottom:20px;
+  opacity:0; animation:fadeUp .8s .1s forwards;
+}
+.switch-emoji { font-size:4rem; display:block; margin-bottom:24px; animation:heartbeat 1.5s ease-in-out infinite; }
+@keyframes heartbeat { 0%,100%{transform:scale(1)} 50%{transform:scale(1.15)} }
+
+.switch-title {
+  font-family:'DM Serif Display',serif;
+  font-size:clamp(2.2rem,7vw,5rem); line-height:1;
+  background:linear-gradient(135deg,var(--white),var(--rose2),var(--violet));
+  -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text;
+  margin-bottom:12px;
+  opacity:0; animation:fadeUp .8s .4s forwards;
+}
+.switch-decl {
+  font-family:'DM Serif Display',serif; font-style:italic;
+  font-size:clamp(1.2rem,3vw,1.8rem); color:var(--rose2);
+  margin-bottom:32px;
+  opacity:0; animation:fadeUp .8s .7s forwards;
+}
+.switch-letter {
+  font-family:'DM Serif Display',serif; font-style:italic;
+  font-size:1.05rem; line-height:2; color:rgba(240,237,232,.65);
+  max-width:440px; margin:0 auto 32px;
+  opacity:0; animation:fadeUp .8s 1s forwards;
+}
+.switch-letter strong { color:var(--rose2); font-style:normal; }
+.switch-sig {
+  font-family:'DM Serif Display',serif;
+  font-size:1.4rem; color:var(--gold); font-style:italic;
+  opacity:0; animation:fadeUp .8s 1.4s forwards;
+}
+.switch-btns { margin-top:32px; display:flex; gap:14px; justify-content:center; flex-wrap:wrap; opacity:0; animation:fadeUp .8s 1.8s forwards; }
+
+/* ── BUTTONS ── */
+.btn {
+  display:inline-flex; align-items:center; gap:10px;
+  padding:14px 32px; border-radius:100px;
+  border:1px solid var(--yellow); background:transparent; color:var(--yellow);
+  font-family:'Jost',sans-serif; font-size:.82rem; letter-spacing:2px; text-transform:uppercase;
+  cursor:pointer; transition:all .3s; position:relative; overflow:hidden;
+}
+.btn::after { content:''; position:absolute; inset:0; background:var(--yellow); border-radius:100px; transform:scaleX(0); transform-origin:left; transition:transform .35s cubic-bezier(.22,1,.36,1); z-index:-1; }
+.btn:hover { color:var(--bg); border-color:var(--yellow); }
+.btn:hover::after { transform:scaleX(1); }
+.btn-rose { border-color:var(--rose); color:var(--rose); }
+.btn-rose::after { background:var(--rose); }
+.btn-rose:hover { color:white; }
+.btn-large { padding:18px 48px; font-size:.88rem; }
+</style>
+</head>
+<body>
+<canvas id="bg"></canvas>
+
+<!-- ══ PAGE 1 : INTRO ══ -->
+<div class="page active" id="intro">
+  <span class="gavel">⚖️</span>
+  <p class="tribunal-label">République Française — Tribunal de l'Amitié</p>
+  <h1 class="tribunal-title">L'affaire<br><span>Léon Rouchy</span></h1>
+  <p class="tribunal-sub">Une liste de chefs d'accusation soigneusement établie par ses proches. Le procès commence maintenant.</p>
+  <div class="intro-btn-wrap">
+    <button class="btn btn-large" onclick="showRoast()">Voir les charges ⚖️</button>
+  </div>
+</div>
+
+<!-- ══ PAGE 2 : ROAST ══ -->
+<div class="page" id="roast">
+  <div class="roast-header">
+    <h2>⚖️ Les chefs d'accusation</h2>
+    <p>Contre Léon Rouchy — jugé par ses potes, condamné par l'évidence</p>
+  </div>
+
+  <div class="charges" id="charges-list">
+
+    <div class="charge">
+      <div class="charge-num">Chef d'accusation n°1</div>
+      <div class="charge-title">Arriver en retard à sa propre naissance</div>
+      <div class="charge-desc">Les témoins confirment que Léon était prévu pour un mardi. Il est arrivé un jeudi, sans s'excuser, et en demandant ce qu'il y avait à manger.</div>
+      <span class="charge-verdict">⛔ Coupable</span>
+    </div>
+
+    <div class="charge">
+      <div class="charge-num">Chef d'accusation n°2</div>
+      <div class="charge-title">Spoiler des films qu'il n'a pas vus</div>
+      <div class="charge-desc">Léon a spoilé la fin d'Interstellar en 2023. Il n'a jamais regardé Interstellar. Le tribunal est abasourdi. La science n'explique pas comment c'est possible.</div>
+      <span class="charge-verdict">⛔ Doublement coupable</span>
+    </div>
+
+    <div class="charge">
+      <div class="charge-num">Chef d'accusation n°3</div>
+      <div class="charge-title">Dire "je suis pas fatigué" à 23h</div>
+      <div class="charge-desc">L'accusé a prononcé ces mots à 23h04. À 23h08, il ronflait sur le canapé. Des experts ont confirmé que c'est un record mondial de mensonge involontaire.</div>
+      <span class="charge-verdict">⛔ Coupable avec circonstances aggravantes</span>
+    </div>
+
+    <div class="charge">
+      <div class="charge-num">Chef d'accusation n°4</div>
+      <div class="charge-title">Chanter faux en pensant être Kendrick Lamar</div>
+      <div class="charge-desc">Léon chante. Souvent. Fort. En public. Les passants ont demandé si un chat était coincé dans une bouche d'égout. Kendrick Lamar n'a pas commenté mais on sent sa douleur.</div>
+      <span class="charge-verdict">⛔ Coupable — délit sonore</span>
+    </div>
+
+    <div class="charge">
+      <div class="charge-num">Chef d'accusation n°5</div>
+      <div class="charge-title">Être la raison pour laquelle on a inventé le bouton muet</div>
+      <div class="charge-desc">Des historiens ont retracé l'invention du bouton muet à une soirée où Léon racontait une histoire. La soirée durait depuis 45 minutes. L'histoire n'était toujours pas finie.</div>
+      <span class="charge-verdict">⛔ Coupable — contribution à l'innovation technologique malgré lui</span>
+    </div>
+
+    <div class="charge">
+      <div class="charge-num">Chef d'accusation n°6</div>
+      <div class="charge-title">Prétendre "manger peu" alors qu'il finit les assiettes de tout le monde</div>
+      <div class="charge-desc">"Je mange vraiment pas beaucoup." — Léon Rouchy, en reprenant une troisième assiette. Le buffet a demandé à ne plus le revoir.</div>
+      <span class="charge-verdict">⛔ Coupable — et les frites aussi ont disparu</span>
+    </div>
+
+    <div class="charge">
+      <div class="charge-num">Chef d'accusation n°7</div>
+      <div class="charge-title">Avoir un avis sur tout sans connaître le sujet</div>
+      <div class="charge-desc">Léon a récemment donné son opinion sur la politique monétaire européenne, la physique quantique et le bon ratio de sucre dans un mojito. Il a tort sur les trois. Il ne le sait pas.</div>
+      <span class="charge-verdict">⛔ Coupable avec confiance illimitée</span>
+    </div>
+
+  </div>
+
+  <div class="verdict-final" id="verdict-final">
+    <h3>🔨 Verdict du Tribunal</h3>
+    <p>
+      Léon Rouchy est reconnu coupable sur l'ensemble des 7 chefs d'accusation.<br>
+      Le tribunal note cependant qu'il est globalement supportable,<br>
+      et que sans lui les soirées seraient beaucoup moins drôles.<br><br>
+      <em>Mais attendez… ce procès n'était qu'une introduction.</em>
+    </p>
+    <button class="btn btn-rose btn-large" onclick="showReveal()">La vraie raison de ce site →</button>
+  </div>
+</div>
+
+<!-- ══ PAGE 3 : SWITCH NOÉ ══ -->
+<div class="page" id="reveal-noe">
+  <span class="switch-emoji">💌</span>
+  <p class="switch-tag">✦ le vrai message ✦</p>
+  <h2 class="switch-title">Noé,</h2>
+  <p class="switch-decl">je t'aime.</p>
+  <p class="switch-letter">
+    Oui, tout ça c'était un prétexte.<br>
+    On a bien ri aux dépens de Léon —<br>
+    il le méritait un peu, soyons honnêtes.<br><br>
+    Mais la vraie raison de ce site,<br>
+    c'est toi. Uniquement toi.<br>
+    Parce que <strong>chaque jour je pense à toi</strong>,<br>
+    et aujourd'hui j'ai trouvé une façon<br>
+    un peu créative de te le dire. 😄
+  </p>
+  <p class="switch-sig">— Avec tout mon cœur 🌹</p>
+  <div class="switch-btns">
+    <button class="btn" onclick="restart()">↩ Recommencer</button>
+  </div>
+</div>
+
+<script>
+/* ── BG CANVAS ── */
+const bgC=document.getElementById('bg'),bctx=bgC.getContext('2d');
+let W,H;
+function resize(){W=bgC.width=innerWidth;H=bgC.height=innerHeight;}
+resize();window.addEventListener('resize',resize);
+const pts=[];
+for(let i=0;i<50;i++) pts.push({x:Math.random()*2000,y:Math.random()*1200,vy:-(0.1+Math.random()*.3),op:0.03+Math.random()*.08,s:1+Math.random()*3,c:['#f5c518','#e63946','#f0ede8'][Math.floor(Math.random()*3)]});
+let t=0;
+function drawBg(){
+  bctx.clearRect(0,0,W,H);
+  bctx.fillStyle='#0f0f0f';bctx.fillRect(0,0,W,H);
+  // subtle vignette
+  const vg=bctx.createRadialGradient(W/2,H/2,0,W/2,H/2,Math.max(W,H)*.7);
+  vg.addColorStop(0,'rgba(245,197,24,0.03)');vg.addColorStop(1,'transparent');
+  bctx.fillStyle=vg;bctx.fillRect(0,0,W,H);
+  pts.forEach(p=>{
+    p.y+=p.vy;if(p.y<-10){p.y=H+10;p.x=Math.random()*W;}
+    bctx.save();bctx.globalAlpha=p.op;bctx.fillStyle=p.c;
+    bctx.beginPath();bctx.arc(p.x,p.y,p.s,0,Math.PI*2);bctx.fill();bctx.restore();
+  });
+  t+=.005;requestAnimationFrame(drawBg);
+}
+drawBg();
+
+/* ── SCROLL REVEAL ── */
+function revealOnScroll(){
+  document.querySelectorAll('.charge, .verdict-final').forEach(el=>{
+    const r=el.getBoundingClientRect();
+    if(r.top<window.innerHeight-60) el.classList.add('visible');
+  });
+}
+document.getElementById('roast').addEventListener('scroll',revealOnScroll);
+window.addEventListener('scroll',revealOnScroll);
+
+/* ── NAV ── */
+function showRoast(){
+  switchPage('intro','roast');
+  setTimeout(revealOnScroll,300);
+}
+
+function showReveal(){
+  switchPage('roast','reveal-noe');
+  spawnConfetti();
+}
+
+function restart(){
+  switchPage('reveal-noe','intro');
+}
+
+function switchPage(from,to){
+  document.getElementById(from).classList.remove('active');
+  setTimeout(()=>{
+    const t=document.getElementById(to);
+    t.classList.add('active');
+    window.scrollTo(0,0);
+  },100);
+}
+
+/* ── CONFETTI ── */
+function spawnConfetti(){
+  const cols=['#e8506a','#9b72cf','#d4a853','#ff8fa3','#f0ede8','#f5c518'];
+  const s=document.createElement('style');
+  s.textContent='@keyframes cf{0%{transform:translateY(0) rotate(0);opacity:1}100%{transform:translateY(110vh) rotate(720deg);opacity:0}}';
+  document.head.appendChild(s);
+  for(let i=0;i<120;i++){
+    setTimeout(()=>{
+      const c=document.createElement('div');
+      c.style.cssText=`position:fixed;z-index:8000;pointer-events:none;
+        width:${5+Math.random()*9}px;height:${5+Math.random()*9}px;
+        left:${Math.random()*100}vw;top:-10px;
+        background:${cols[Math.floor(Math.random()*cols.length)]};
+        border-radius:${Math.random()>.5?'50%':'3px'};
+        animation:cf ${1.8+Math.random()*1.5}s ease-in forwards;
+        animation-delay:${Math.random()*1.5}s;`;
+      document.body.appendChild(c);
+      setTimeout(()=>c.remove(),4500);
+    },i*20);
+  }
+}
+</script>
+</body>
+</html>
